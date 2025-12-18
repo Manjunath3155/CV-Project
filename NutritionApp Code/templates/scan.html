@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KenShoku - Scan Item</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --nutri-green: #4caf50;
+        --nutri-green-dark: #2e7d32;
+        --nutri-green-light: #8bc34a;
+        --nutri-green-pale: #e8f5e9;
+        --nutri-leaf: #66bb6a;
+        --nutri-avocado: #7cb342;
+        --nutri-mint: #aed581;
+        --nutri-lime: #c5e1a5;
+        --nutri-gray: #94a3b8;
+        --nutri-dark-gray: #334155;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(
+          109.6deg,
+          rgba(230, 245, 228, 1) 11.2%,
+          rgba(242, 249, 241, 1) 91.1%
+        );
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+        color: var(--nutri-dark-gray);
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      .wave-container {
+        position: absolute;
+        width: 200%;
+        top: 0;
+        left: 0;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+      }
+
+      .wave {
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z' fill='%23f1f5f9' opacity='0.3'%3E%3C/path%3E%3C/svg%3E")
+          repeat-x;
+        animation: wave 25s linear infinite;
+      }
+
+      @keyframes wave {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      .floating-circles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: -1;
+      }
+
+      .circle {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.1;
+        filter: blur(3px);
+        mix-blend-mode: multiply;
+      }
+
+      .circle-1 {
+        top: 20%;
+        right: 15%;
+        width: 300px;
+        height: 300px;
+        background-color: var(--nutri-leaf);
+        animation: float 8s ease-in-out infinite;
+      }
+
+      .circle-2 {
+        bottom: 15%;
+        left: 10%;
+        width: 200px;
+        height: 200px;
+        background-color: var(--nutri-mint);
+        animation: float 6s ease-in-out infinite;
+      }
+
+      .circle-3 {
+        top: 50%;
+        left: 50%;
+        width: 150px;
+        height: 150px;
+        background-color: var(--nutri-lime);
+        animation: float 10s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .logo-icon {
+        background-color: rgba(76, 175, 80, 0.1);
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+      }
+
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--nutri-green-dark);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .scan-container {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 680px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 24px;
+        text-align: center;
+      }
+
+      .scan-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--nutri-green-dark);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .scan-description {
+        color: var(--nutri-gray);
+        font-size: 15px;
+        margin-bottom: 24px;
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      #video-container {
+        border: 2px solid var(--nutri-green-pale);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        margin-bottom: 24px;
+      }
+
+      video {
+        display: block;
+        width: 100%;
+        max-width: 640px;
+        max-height: 480px;
+        object-fit: cover;
+      }
+
+      .button-container {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+      }
+
+      .button {
+        padding: 14px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+        background: var(--nutri-green);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .button:hover {
+        background: var(--nutri-green-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+      }
+
+      .button:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+      }
+
+      #capture-button {
+        background: var(--nutri-green);
+      }
+
+      #next-button {
+        background: var(--nutri-avocado);
+      }
+
+      .footer {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--nutri-gray);
+      }
+
+      .footer-icon {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+
+      .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 5px solid var(--nutri-green-pale);
+        border-top: 5px solid var(--nutri-green);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 16px;
+      }
+
+      .loading-text {
+        color: var(--nutri-green-dark);
+        font-weight: 600;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .mode-button {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--nutri-gray);
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mode-button:hover {
+        color: var(--nutri-green-dark);
+      }
+
+      .mode-button.active {
+        background: white;
+        color: var(--nutri-green);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .mode-button svg {
+        flex-shrink: 0;
+      }
+
+      .input-method-button {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--nutri-dark-gray);
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .input-method-button:hover {
+        color: var(--nutri-green-dark);
+      }
+
+      .input-method-button.active {
+        background: white;
+        color: var(--nutri-green);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .input-method-button svg {
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 680px) {
+        .scan-container {
+          padding: 16px;
+        }
+
+        video {
+          max-height: 360px;
+        }
+
+        .button {
+          padding: 12px 20px;
+          font-size: 15px;
+        }
+
+        .mode-button {
+          padding: 8px 16px;
+          font-size: 13px;
+        }
+
+        .input-method-button {
+          padding: 8px 16px;
+          font-size: 13px;
+        }
+      }
+
+      .emergency-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #ff4444;
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(255, 68, 68, 0.4);
+        cursor: pointer;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+        animation: pulse 2s infinite;
+      }
+
+      .emergency-btn:active {
+        transform: scale(0.95);
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 20px rgba(255, 68, 68, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+        }
+      }
+
+      .contacts-btn {
+        margin-left: auto;
+        background: white;
+        border: 1px solid var(--nutri-green);
+        color: var(--nutri-green);
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 400px;
+      }
+
+      .contact-list {
+        list-style: none;
+        margin: 16px 0;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .contact-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+      }
+
+      .delete-btn {
+        color: #ff4444;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .ingredient-thumbnail {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--nutri-green-pale);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .ingredient-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .ingredient-thumbnail .remove-btn {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: rgba(255, 68, 68, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      .recipe-card {
+        background: white;
+        border: 2px solid var(--nutri-green-pale);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .recipe-card:hover {
+        border-color: var(--nutri-green);
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+      }
+
+      .recipe-card.expanded {
+        border-color: var(--nutri-green);
+        background: var(--nutri-green-pale);
+      }
+
+      .recipe-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .recipe-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--nutri-green-dark);
+        margin-bottom: 6px;
+      }
+
+      .recipe-short-desc {
+        font-size: 14px;
+        color: var(--nutri-gray);
+        margin-bottom: 8px;
+      }
+
+      .recipe-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .recipe-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--nutri-dark-gray);
+        background: rgba(255, 255, 255, 0.7);
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+
+      .recipe-expand-icon {
+        flex-shrink: 0;
+        transition: transform 0.3s;
+        color: var(--nutri-green);
+      }
+
+      .recipe-card.expanded .recipe-expand-icon {
+        transform: rotate(180deg);
+      }
+
+      .recipe-details {
+        display: none;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 2px solid rgba(76, 175, 80, 0.3);
+      }
+
+      .recipe-card.expanded .recipe-details {
+        display: block;
+      }
+
+      .recipe-section {
+        margin-bottom: 16px;
+      }
+
+      .recipe-section-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--nutri-green-dark);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .recipe-section-content {
+        font-size: 14px;
+        color: var(--nutri-dark-gray);
+        line-height: 1.6;
+      }
+
+      .recipe-section-content ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .recipe-section-content li {
+        margin-bottom: 8px;
+      }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <div class="floating-circles">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+      <div class="circle circle-3"></div>
+    </div>
+    <div class="wave-container">
+      <div class="wave"></div>
+    </div>
+
+    <div class="header">
+      <div class="logo-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#4CAF50"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6.8 21a4 4 0 0 1-1.6-7.7c1.9-7.8 9.8-7.8 11.7 0A4 4 0 0 1 15.2 21z"
+          ></path>
+          <path d="M12 10v4"></path>
+          <path d="M12 17.5v.5"></path>
+        </svg>
+      </div>
+      <h1>KenShoku</h1>
+      <button class="contacts-btn" onclick="toggleContacts()">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        Contacts
+      </button>
+    </div>
+
+    <div class="scan-container">
+      <div class="scan-title">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#4CAF50"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M15 8h.01"></path>
+          <rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect>
+          <path d="M4 22h16"></path>
+          <path d="M2 17h20"></path>
+        </svg>
+        Scan Your Food Item
+      </div>
+
+      <!-- Mode Selector (Barcode/Food) -->
+      <div style="margin-bottom: 20px">
+        <div
+          style="
+            display: inline-flex;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+          "
+        >
+          <button
+            id="barcode-mode-btn"
+            class="mode-button active"
+            onclick="switchMode('barcode')"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 5v14"></path>
+              <path d="M8 5v14"></path>
+              <path d="M12 5v14"></path>
+              <path d="M17 5v14"></path>
+              <path d="M21 5v14"></path>
+            </svg>
+            Barcode
+          </button>
+          <button
+            id="food-mode-btn"
+            class="mode-button"
+            onclick="switchMode('food')"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+              <line x1="6" y1="1" x2="6" y2="4"></line>
+              <line x1="10" y1="1" x2="10" y2="4"></line>
+              <line x1="14" y1="1" x2="14" y2="4"></line>
+            </svg>
+            Food Photo
+          </button>
+          <button
+            id="recipe-mode-btn"
+            class="mode-button"
+            onclick="switchMode('recipe')"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+            </svg>
+            Recipe Ideas
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Method Selector (Camera/Upload) -->
+      <div style="margin-bottom: 20px">
+        <div
+          style="
+            display: inline-flex;
+            background: rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+          "
+        >
+          <button
+            id="camera-input-btn"
+            class="input-method-button active"
+            onclick="switchInputMethod('camera')"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+              ></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            Use Camera
+          </button>
+          <button
+            id="upload-input-btn"
+            class="input-method-button"
+            onclick="switchInputMethod('upload')"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Upload Image
+          </button>
+        </div>
+      </div>
+
+      <p class="scan-description" id="mode-description">
+        Position the barcode in front of the camera and click 'Capture' when
+        ready. Our AI will scan and provide nutritional information.
+      </p>
+
+      <!-- Camera View Container -->
+      <div id="video-container">
+        <video id="video" autoplay playsinline></video>
+      </div>
+
+      <!-- Recipe Ingredients Container (hidden by default) -->
+      <div id="recipe-container" style="display: none">
+        <div style="margin-bottom: 20px">
+          <p
+            style="
+              color: var(--nutri-gray);
+              font-size: 14px;
+              margin-bottom: 12px;
+            "
+          >
+            Add your ingredients using photos or text
+          </p>
+
+          <!-- Input method buttons for recipe -->
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              flex-wrap: wrap;
+              margin-bottom: 16px;
+            "
+          >
+            <input
+              type="file"
+              id="ingredient-input"
+              accept="image/png,image/jpeg,image/jpg,image/webp"
+              multiple
+              style="display: none"
+            />
+            <label
+              for="ingredient-input"
+              class="button"
+              style="
+                cursor: pointer;
+                display: inline-flex;
+                font-size: 14px;
+                padding: 10px 20px;
+                background: var(--nutri-leaf);
+              "
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Upload Images
+            </label>
+
+            <button
+              id="camera-capture-btn"
+              class="button"
+              style="
+                font-size: 14px;
+                padding: 10px 20px;
+                background: var(--nutri-avocado);
+              "
+              onclick="startCameraCapture()"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                ></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              Take Photo
+            </button>
+
+            <button
+              id="text-input-btn"
+              class="button"
+              style="
+                font-size: 14px;
+                padding: 10px 20px;
+                background: var(--nutri-mint);
+              "
+              onclick="toggleTextInput()"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="17" y1="10" x2="3" y2="10"></line>
+                <line x1="21" y1="6" x2="3" y2="6"></line>
+                <line x1="21" y1="14" x2="3" y2="14"></line>
+                <line x1="17" y1="18" x2="3" y2="18"></line>
+              </svg>
+              Type Ingredients
+            </button>
+          </div>
+
+          <!-- Camera capture modal -->
+          <div
+            id="camera-capture-modal"
+            style="
+              display: none;
+              margin-bottom: 16px;
+              border: 2px solid var(--nutri-green);
+              border-radius: 12px;
+              padding: 16px;
+              background: white;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 12px;
+              "
+            >
+              <h4 style="margin: 0; color: var(--nutri-green-dark)">
+                Camera Capture
+              </h4>
+              <button
+                onclick="stopCameraCapture()"
+                style="
+                  background: none;
+                  border: none;
+                  font-size: 24px;
+                  cursor: pointer;
+                  color: var(--nutri-gray);
+                "
+              >
+                ×
+              </button>
+            </div>
+            <video
+              id="recipe-camera"
+              autoplay
+              playsinline
+              style="
+                width: 100%;
+                max-height: 300px;
+                border-radius: 8px;
+                background: black;
+              "
+            ></video>
+            <button
+              onclick="captureIngredient()"
+              class="button"
+              style="width: 100%; margin-top: 12px"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              Capture Ingredient
+            </button>
+          </div>
+
+          <!-- Text input area -->
+          <div id="text-input-area" style="display: none; margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: var(--nutri-green-dark);
+                font-size: 14px;
+              "
+            >
+              List your ingredients (one per line or comma-separated):
+            </label>
+            <textarea
+              id="ingredients-text"
+              placeholder="e.g., Tomatoes, Onions, Garlic, Chicken breast, Bell peppers..."
+              style="
+                width: 100%;
+                min-height: 100px;
+                padding: 12px;
+                border: 2px solid var(--nutri-green-pale);
+                border-radius: 8px;
+                font-size: 14px;
+                font-family: inherit;
+                resize: vertical;
+              "
+              oninput="updateIngredientCount(); if(this.value.trim()) { document.getElementById('generate-recipe-btn').style.display = 'inline-flex'; } else if(ingredientImages.length === 0) { document.getElementById('generate-recipe-btn').style.display = 'none'; }"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Ingredient Preview Grid -->
+        <div id="ingredient-grid" style="display: none; margin-bottom: 20px">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+              gap: 12px;
+            "
+          >
+            <!-- Ingredient thumbnails will be added here -->
+          </div>
+        </div>
+
+        <!-- Generate Recipe Button -->
+        <button
+          id="generate-recipe-btn"
+          class="button"
+          style="
+            display: none;
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+          "
+          onclick="generateRecipes()"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+            ></path>
+          </svg>
+          Generate Recipes
+          <span
+            id="ingredient-count-badge"
+            style="
+              position: absolute;
+              top: -8px;
+              right: -8px;
+              background: #ff4444;
+              color: white;
+              border-radius: 50%;
+              width: 24px;
+              height: 24px;
+              font-size: 12px;
+              font-weight: bold;
+              align-items: center;
+              justify-content: center;
+              box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
+              display: none;
+            "
+          ></span>
+        </button>
+
+        <!-- Recipes Display Area -->
+        <div id="recipes-display" style="display: none">
+          <h3
+            style="
+              color: var(--nutri-green-dark);
+              margin-bottom: 16px;
+              font-size: 18px;
+            "
+          >
+            Top 5 Recipe Suggestions
+          </h3>
+          <div id="recipes-list">
+            <!-- Recipe cards will be added here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- File Upload Container (hidden by default) -->
+      <div id="upload-container" style="display: none">
+        <div
+          style="
+            border: 2px dashed var(--nutri-green);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(76, 175, 80, 0.05);
+          "
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--nutri-green)"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="margin-bottom: 16px"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <input
+            type="file"
+            id="file-input"
+            accept="image/png,image/jpeg,image/jpg,image/webp,image/heic,image/heif"
+            style="display: none"
+          />
+          <label
+            for="file-input"
+            class="button"
+            style="cursor: pointer; display: inline-flex"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Choose Image
+          </label>
+          <p
+            style="margin-top: 12px; color: var(--nutri-gray); font-size: 14px"
+          >
+            Supported formats: PNG, JPEG, JPG, WebP, HEIC
+          </p>
+          <div id="file-preview" style="margin-top: 20px; display: none">
+            <img
+              id="preview-image"
+              style="
+                max-width: 100%;
+                max-height: 300px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+              "
+            />
+            <p
+              id="file-name"
+              style="margin-top: 8px; font-size: 14px; color: var(--nutri-gray)"
+            ></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-container" style="margin-top: 24px">
+        <button id="capture-button" class="button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          Capture
+        </button>
+        <button id="analyze-button" class="button" style="display: none">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          Analyze Image
+        </button>
+        <button id="next-button" class="button" style="display: none">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+          Next
+        </button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner"></div>
+      <p class="loading-text">Analyzing your food item...</p>
+    </div>
+
+    <div class="footer">
+      <svg
+        class="footer-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M6.8 21a4 4 0 0 1-1.6-7.7c1.9-7.8 9.8-7.8 11.7 0A4 4 0 0 1 15.2 21z"
+        ></path>
+      </svg>
+      KenShoku • Your Smart Nutritionist
+    </div>
+
+    <!-- Emergency Button -->
+    <button class="emergency-btn" onclick="triggerEmergency()">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="40"
+        height="40"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Contacts Modal -->
+    <div id="contacts-modal" class="modal">
+      <div class="modal-content">
+        <h3 style="margin-bottom: 16px">Emergency Contacts</h3>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px">
+          <input
+            type="text"
+            id="new-contact-name"
+            placeholder="Name"
+            style="
+              flex: 1;
+              padding: 8px;
+              border: 1px solid #ddd;
+              border-radius: 8px;
+            "
+          />
+          <input
+            type="tel"
+            id="new-contact-number"
+            placeholder="+123..."
+            style="
+              flex: 1;
+              padding: 8px;
+              border: 1px solid #ddd;
+              border-radius: 8px;
+            "
+          />
+          <button
+            onclick="addContact()"
+            style="
+              background: var(--nutri-green);
+              color: white;
+              border: none;
+              border-radius: 8px;
+              padding: 0 12px;
+            "
+          >
+            +
+          </button>
+        </div>
+        <ul id="contact-list" class="contact-list">
+          <!-- Contacts will be loaded here -->
+        </ul>
+        <button
+          onclick="toggleContacts()"
+          style="
+            width: 100%;
+            padding: 8px;
+            background: #eee;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+          "
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const video = document.getElementById("video");
+      const captureButton = document.getElementById("capture-button");
+      const analyzeButton = document.getElementById("analyze-button");
+      const nextButton = document.getElementById("next-button");
+      const loadingOverlay = document.getElementById("loading-overlay");
+      const modeDescription = document.getElementById("mode-description");
+      const videoContainer = document.getElementById("video-container");
+      const uploadContainer = document.getElementById("upload-container");
+      const fileInput = document.getElementById("file-input");
+      const filePreview = document.getElementById("file-preview");
+      const previewImage = document.getElementById("preview-image");
+      const fileName = document.getElementById("file-name");
+
+      // Track current mode and input method
+      let currentMode = "barcode";
+      let currentInputMethod = "camera";
+      let selectedFile = null;
+      let ingredientImages = []; // Store ingredient images for recipe mode
+      let recipeCameraStream = null; // Store camera stream for recipe mode
+
+      // Mode switching function (Barcode/Food/Recipe)
+      function switchMode(mode) {
+        currentMode = mode;
+
+        const barcodeBtn = document.getElementById("barcode-mode-btn");
+        const foodBtn = document.getElementById("food-mode-btn");
+        const recipeBtn = document.getElementById("recipe-mode-btn");
+        const recipeContainer = document.getElementById("recipe-container");
+        const videoContainer = document.getElementById("video-container");
+        const uploadContainer = document.getElementById("upload-container");
+        const captureButton = document.getElementById("capture-button");
+        const analyzeButton = document.getElementById("analyze-button");
+        const nextButton = document.getElementById("next-button");
+
+        // Get input method container safely
+        const inputMethodButtonElement = document.querySelector(
+          ".input-method-button"
+        );
+        const inputMethodButtons = inputMethodButtonElement
+          ? inputMethodButtonElement.parentElement.parentElement
+          : null;
+
+        // Reset all buttons
+        barcodeBtn.classList.remove("active");
+        foodBtn.classList.remove("active");
+        recipeBtn.classList.remove("active");
+
+        if (mode === "barcode") {
+          barcodeBtn.classList.add("active");
+          recipeContainer.style.display = "none";
+          if (inputMethodButtons) inputMethodButtons.style.display = "block";
+          if (currentInputMethod === "camera") {
+            videoContainer.style.display = "block";
+            uploadContainer.style.display = "none";
+          } else {
+            videoContainer.style.display = "none";
+            uploadContainer.style.display = "block";
+          }
+          updateDescription();
+        } else if (mode === "food") {
+          foodBtn.classList.add("active");
+          recipeContainer.style.display = "none";
+          if (inputMethodButtons) inputMethodButtons.style.display = "block";
+          if (currentInputMethod === "camera") {
+            videoContainer.style.display = "block";
+            uploadContainer.style.display = "none";
+          } else {
+            videoContainer.style.display = "none";
+            uploadContainer.style.display = "block";
+          }
+          updateDescription();
+        } else if (mode === "recipe") {
+          recipeBtn.classList.add("active");
+          recipeContainer.style.display = "block";
+          videoContainer.style.display = "none";
+          uploadContainer.style.display = "none";
+          if (inputMethodButtons) inputMethodButtons.style.display = "none";
+          captureButton.style.display = "none";
+          analyzeButton.style.display = "none";
+          nextButton.style.display = "none";
+          updateDescription();
+        }
+      }
+
+      // Input method switching function (Camera/Upload)
+      function switchInputMethod(method) {
+        currentInputMethod = method;
+
+        const cameraBtn = document.getElementById("camera-input-btn");
+        const uploadBtn = document.getElementById("upload-input-btn");
+
+        if (method === "camera") {
+          cameraBtn.classList.add("active");
+          uploadBtn.classList.remove("active");
+          videoContainer.style.display = "block";
+          uploadContainer.style.display = "none";
+          captureButton.style.display = "inline-flex";
+          analyzeButton.style.display = "none";
+          updateDescription();
+        } else {
+          uploadBtn.classList.add("active");
+          cameraBtn.classList.remove("active");
+          videoContainer.style.display = "none";
+          uploadContainer.style.display = "block";
+          captureButton.style.display = "none";
+          analyzeButton.style.display = "inline-flex";
+          updateDescription();
+        }
+      }
+
+      // Update description text based on mode and input method
+      function updateDescription() {
+        if (currentMode === "recipe") {
+          modeDescription.textContent =
+            "Upload multiple images of your ingredients, then click 'Generate Recipes' to get personalized recipe suggestions from our AI chef!";
+        } else if (currentInputMethod === "camera") {
+          if (currentMode === "barcode") {
+            modeDescription.textContent =
+              "Position the barcode in front of the camera and click 'Capture' when ready. Our AI will scan and provide nutritional information.";
+          } else {
+            modeDescription.textContent =
+              "Position your food item in front of the camera and click 'Capture' when ready. Our AI will identify and provide nutritional information.";
+          }
+        } else {
+          if (currentMode === "barcode") {
+            modeDescription.textContent =
+              "Upload an image with a barcode. Our AI will scan and provide nutritional information.";
+          } else {
+            modeDescription.textContent =
+              "Upload an image of any food item. Our AI will identify and provide nutritional information.";
+          }
+        }
+      }
+
+      // Access the webcam
+      navigator.mediaDevices
+        .getUserMedia({
+          video: {
+            facingMode: "environment",
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+        })
+        .then((stream) => {
+          video.srcObject = stream;
+        })
+        .catch((err) => {
+          console.error("Error accessing camera: ", err);
+          console.log("Camera not available, user can still upload images");
+        });
+
+      // Handle file selection
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Validate file type
+        const validTypes = [
+          "image/png",
+          "image/jpeg",
+          "image/jpg",
+          "image/webp",
+          "image/heic",
+          "image/heif",
+        ];
+        if (!validTypes.includes(file.type)) {
+          alert(
+            "Please select a valid image file (PNG, JPEG, JPG, WebP, HEIC)"
+          );
+          return;
+        }
+
+        // Validate file size (max 10MB)
+        if (file.size > 10 * 1024 * 1024) {
+          alert("File size must be less than 10MB");
+          return;
+        }
+
+        selectedFile = file;
+
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImage.src = e.target.result;
+          fileName.textContent = file.name;
+          filePreview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Camera capture button
+      captureButton.addEventListener("click", () => {
+        loadingOverlay.style.display = "flex";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg");
+
+        $.ajax({
+          type: "POST",
+          url: "/capture_frame",
+          contentType: "application/json",
+          data: JSON.stringify({
+            image: dataUrl,
+            mode: currentMode,
+          }),
+          success: function (response) {
+            loadingOverlay.style.display = "none";
+            nextButton.style.display = "inline-flex";
+          },
+          error: function (response) {
+            loadingOverlay.style.display = "none";
+            const errorMsg =
+              response.responseJSON?.message ||
+              "Failed to analyze the image. Please try again.";
+            alert(errorMsg);
+          },
+        });
+      });
+
+      // Analyze uploaded image button
+      analyzeButton.addEventListener("click", () => {
+        if (!selectedFile) {
+          alert("Please select an image file first");
+          return;
+        }
+
+        loadingOverlay.style.display = "flex";
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+
+          $.ajax({
+            type: "POST",
+            url: "/capture_frame",
+            contentType: "application/json",
+            data: JSON.stringify({
+              image: dataUrl,
+              mode: currentMode,
+            }),
+            success: function (response) {
+              loadingOverlay.style.display = "none";
+              nextButton.style.display = "inline-flex";
+            },
+            error: function (response) {
+              loadingOverlay.style.display = "none";
+              const errorMsg =
+                response.responseJSON?.message ||
+                "Failed to analyze the image. Please try again.";
+              alert(errorMsg);
+            },
+          });
+        };
+        reader.readAsDataURL(selectedFile);
+      });
+
+      nextButton.addEventListener("click", () => {
+        window.location.href = "/product";
+      });
+
+      // --- Recipe Mode Logic ---
+
+      const ingredientInput = document.getElementById("ingredient-input");
+      const ingredientGrid = document.getElementById("ingredient-grid");
+      const generateRecipeBtn = document.getElementById("generate-recipe-btn");
+      const recipesDisplay = document.getElementById("recipes-display");
+      const recipesList = document.getElementById("recipes-list");
+
+      // Handle ingredient image selection
+      ingredientInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+
+        files.forEach((file) => {
+          // Validate file type
+          const validTypes = [
+            "image/png",
+            "image/jpeg",
+            "image/jpg",
+            "image/webp",
+          ];
+          if (!validTypes.includes(file.type)) {
+            alert("Please select valid image files (PNG, JPEG, JPG, WebP)");
+            return;
+          }
+
+          // Validate file size (max 5MB per image)
+          if (file.size > 5 * 1024 * 1024) {
+            alert("Each image must be less than 5MB");
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const imageData = e.target.result;
+            ingredientImages.push(imageData);
+            addIngredientThumbnail(imageData, ingredientImages.length - 1);
+          };
+          reader.readAsDataURL(file);
+        });
+
+        // Clear input for next selection
+        ingredientInput.value = "";
+      });
+
+      function addIngredientThumbnail(imageData, index) {
+        const grid = ingredientGrid.querySelector("div");
+
+        const thumbnail = document.createElement("div");
+        thumbnail.className = "ingredient-thumbnail";
+        thumbnail.innerHTML = `
+                    <img src="${imageData}" alt="Ingredient ${index + 1}">
+                    <button class="remove-btn" onclick="removeIngredient(${index})">×</button>
+                `;
+
+        grid.appendChild(thumbnail);
+
+        // Show grid and generate button
+        ingredientGrid.style.display = "block";
+        generateRecipeBtn.style.display = "inline-flex";
+
+        // Update ingredient count badge
+        updateIngredientCount();
+
+        // Hide recipes if showing
+        recipesDisplay.style.display = "none";
+      }
+
+      function updateIngredientCount() {
+        const badge = document.getElementById("ingredient-count-badge");
+        const textInput = document
+          .getElementById("ingredients-text")
+          .value.trim();
+        const hasText = textInput.length > 0;
+        const totalCount = ingredientImages.length + (hasText ? 1 : 0);
+
+        if (totalCount > 0) {
+          badge.textContent = totalCount;
+          badge.style.display = "flex";
+        } else {
+          badge.style.display = "none";
+        }
+      }
+
+      function removeIngredient(index) {
+        ingredientImages.splice(index, 1);
+
+        // Rebuild thumbnail grid
+        const grid = ingredientGrid.querySelector("div");
+        grid.innerHTML = "";
+
+        ingredientImages.forEach((imageData, idx) => {
+          const thumbnail = document.createElement("div");
+          thumbnail.className = "ingredient-thumbnail";
+          thumbnail.innerHTML = `
+                        <img src="${imageData}" alt="Ingredient ${idx + 1}">
+                        <button class="remove-btn" onclick="removeIngredient(${idx})">×</button>
+                    `;
+          grid.appendChild(thumbnail);
+        });
+
+        // Update count
+        updateIngredientCount();
+
+        // Hide grid and button if no images and no text
+        const textInput = document
+          .getElementById("ingredients-text")
+          .value.trim();
+        if (ingredientImages.length === 0 && !textInput) {
+          ingredientGrid.style.display = "none";
+          generateRecipeBtn.style.display = "none";
+        } else if (ingredientImages.length === 0) {
+          ingredientGrid.style.display = "none";
+        } else {
+          generateRecipeBtn.style.display = "inline-flex";
+        }
+      }
+
+      function startCameraCapture() {
+        const modal = document.getElementById("camera-capture-modal");
+        const video = document.getElementById("recipe-camera");
+
+        modal.style.display = "block";
+
+        // Access camera
+        navigator.mediaDevices
+          .getUserMedia({
+            video: {
+              facingMode: "environment",
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+          })
+          .then((stream) => {
+            recipeCameraStream = stream;
+            video.srcObject = stream;
+          })
+          .catch((err) => {
+            console.error("Error accessing camera: ", err);
+            alert(
+              "Could not access camera. Please check permissions or use Upload Images instead."
+            );
+            modal.style.display = "none";
+          });
+      }
+
+      function stopCameraCapture() {
+        const modal = document.getElementById("camera-capture-modal");
+        const video = document.getElementById("recipe-camera");
+
+        if (recipeCameraStream) {
+          recipeCameraStream.getTracks().forEach((track) => track.stop());
+          recipeCameraStream = null;
+        }
+
+        video.srcObject = null;
+        modal.style.display = "none";
+      }
+
+      function captureIngredient() {
+        const video = document.getElementById("recipe-camera");
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg");
+
+        ingredientImages.push(dataUrl);
+        addIngredientThumbnail(dataUrl, ingredientImages.length - 1);
+
+        // Show success feedback - no event parameter, just update all capture buttons
+        console.log("Ingredient captured successfully");
+      }
+
+      function toggleTextInput() {
+        const textArea = document.getElementById("text-input-area");
+        if (textArea.style.display === "none") {
+          textArea.style.display = "block";
+        } else {
+          textArea.style.display = "none";
+        }
+      }
+
+      function generateRecipes() {
+        const textInput = document
+          .getElementById("ingredients-text")
+          .value.trim();
+
+        if (ingredientImages.length === 0 && !textInput) {
+          alert("Please add ingredient images or type your ingredients");
+          return;
+        }
+
+        loadingOverlay.style.display = "flex";
+        document.querySelector(".loading-text").textContent =
+          "Generating amazing recipes for you...";
+
+        $.ajax({
+          type: "POST",
+          url: "/generate_recipe",
+          contentType: "application/json",
+          data: JSON.stringify({
+            images: ingredientImages,
+            text: textInput,
+          }),
+          success: function (response) {
+            loadingOverlay.style.display = "none";
+            document.querySelector(".loading-text").textContent =
+              "Analyzing your food item...";
+
+            if (response.status === "success" && response.recipes) {
+              displayRecipes(response.recipes);
+            } else {
+              alert("Failed to generate recipes. Please try again.");
+            }
+          },
+          error: function (response) {
+            loadingOverlay.style.display = "none";
+            document.querySelector(".loading-text").textContent =
+              "Analyzing your food item...";
+            const errorMsg =
+              response.responseJSON?.message ||
+              "Failed to generate recipes. Please try again.";
+            alert(errorMsg);
+          },
+        });
+      }
+
+      function displayRecipes(recipes) {
+        recipesList.innerHTML = "";
+
+        recipes.forEach((recipe, index) => {
+          const card = document.createElement("div");
+          card.className = "recipe-card";
+          card.onclick = () => toggleRecipe(index);
+
+          card.innerHTML = `
+                        <div class="recipe-header">
+                            <div style="flex: 1">
+                                <div class="recipe-title">${
+                                  recipe.name || `Recipe ${index + 1}`
+                                }</div>
+                                <div class="recipe-short-desc">${
+                                  recipe.short_description ||
+                                  "Delicious homemade recipe"
+                                }</div>
+                                <div class="recipe-meta">
+                                    <span class="recipe-meta-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                        ${recipe.prep_time || "30 mins"}
+                                    </span>
+                                    <span class="recipe-meta-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        ${recipe.difficulty || "Medium"}
+                                    </span>
+                                    <span class="recipe-meta-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                        ${recipe.cuisine || "International"}
+                                    </span>
+                                </div>
+                            </div>
+                            <svg class="recipe-expand-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="recipe-details">
+                            ${
+                              recipe.additional_ingredients
+                                ? `
+                                <div class="recipe-section">
+                                    <div class="recipe-section-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                        Additional Ingredients Needed
+                                    </div>
+                                    <div class="recipe-section-content">${recipe.additional_ingredients}</div>
+                                </div>
+                            `
+                                : ""
+                            }
+                            ${
+                              recipe.nutrition
+                                ? `
+                                <div class="recipe-section">
+                                    <div class="recipe-section-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                                        Nutritional Highlights
+                                    </div>
+                                    <div class="recipe-section-content">${recipe.nutrition}</div>
+                                </div>
+                            `
+                                : ""
+                            }
+                            <div class="recipe-section">
+                                <div class="recipe-section-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                                    Detailed Instructions
+                                </div>
+                                <div class="recipe-section-content">
+                                    <ol>
+                                        ${
+                                          recipe.detailed_instructions &&
+                                          recipe.detailed_instructions.length >
+                                            0
+                                            ? recipe.detailed_instructions
+                                                .map(
+                                                  (step) => `<li>${step}</li>`
+                                                )
+                                                .join("")
+                                            : "<li>No detailed instructions available</li>"
+                                        }
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+          recipesList.appendChild(card);
+        });
+
+        recipesDisplay.style.display = "block";
+
+        // Scroll to recipes
+        recipesDisplay.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function toggleRecipe(index) {
+        const cards = document.querySelectorAll(".recipe-card");
+        const card = cards[index];
+
+        if (card.classList.contains("expanded")) {
+          card.classList.remove("expanded");
+        } else {
+          // Close all other cards
+          cards.forEach((c) => c.classList.remove("expanded"));
+          // Open clicked card
+          card.classList.add("expanded");
+        }
+      }
+
+      // --- Emergency & Contacts Logic ---
+
+      function toggleContacts() {
+        const modal = document.getElementById("contacts-modal");
+        if (modal.style.display === "flex") {
+          modal.style.display = "none";
+        } else {
+          modal.style.display = "flex";
+          loadContacts();
+        }
+      }
+
+      function loadContacts() {
+        $.get("/get_contacts", function (contacts) {
+          const list = document.getElementById("contact-list");
+          list.innerHTML = "";
+          contacts.forEach((c) => {
+            const li = document.createElement("li");
+            li.className = "contact-item";
+            li.innerHTML = `
+                            <span>${c.name} (${c.number})</span>
+                            <button class="delete-btn" onclick="deleteContact('${c.number}')">×</button>
+                        `;
+            list.appendChild(li);
+          });
+        });
+      }
+
+      function addContact() {
+        const name = document.getElementById("new-contact-name").value;
+        const number = document.getElementById("new-contact-number").value;
+        if (!name || !number) return alert("Please enter name and number");
+
+        $.ajax({
+          url: "/add_contact",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({ name, number }),
+          success: function () {
+            document.getElementById("new-contact-name").value = "";
+            document.getElementById("new-contact-number").value = "";
+            loadContacts();
+          },
+        });
+      }
+
+      function deleteContact(number) {
+        $.ajax({
+          url: "/delete_contact",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({ number }),
+          success: function () {
+            loadContacts();
+          },
+        });
+      }
+
+      function triggerEmergency() {
+        if (
+          !confirm(
+            "Are you sure you want to trigger the emergency call? This will call you first, then connect you to your contacts."
+          )
+        )
+          return;
+
+        // Show loading or feedback
+        const btn = document.querySelector(".emergency-btn");
+        const originalContent = btn.innerHTML;
+        btn.innerHTML =
+          '<div class="spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>';
+
+        $.ajax({
+          url: "/trigger_emergency",
+          type: "POST",
+          success: function (res) {
+            alert(
+              "Emergency sequence initiated. You will receive a call shortly."
+            );
+            btn.innerHTML = originalContent;
+          },
+          error: function (err) {
+            alert(
+              "Failed to trigger emergency: " +
+                (err.responseJSON?.message || "Unknown error")
+            );
+            btn.innerHTML = originalContent;
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

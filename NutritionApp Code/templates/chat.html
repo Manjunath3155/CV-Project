@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KenShoku - Chat with Nutrition Assistant</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #020617;
+        --surface: rgba(15, 23, 42, 0.92);
+        --surface-soft: rgba(15, 23, 42, 0.85);
+        --border-subtle: rgba(148, 163, 184, 0.45);
+
+        --accent: #22c55e;
+        --accent-soft: rgba(34, 197, 94, 0.2);
+        --accent-strong: #16a34a;
+
+        --text-primary: #e5e7eb;
+        --text-muted: #9ca3af;
+        --text-soft: #6b7280;
+      }
+
+      /* RESET */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* FULL SCREEN DARK BACKGROUND */
+      body {
+        font-family: "Inter", system-ui;
+        background: radial-gradient(
+            circle at top,
+            rgba(34, 197, 94, 0.25) 0%,
+            transparent 55%
+          ),
+          radial-gradient(
+            circle at bottom,
+            rgba(59, 130, 246, 0.2) 0%,
+            transparent 60%
+          ),
+          #020617;
+
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+
+        padding: 40px 60px;
+        color: var(--text-primary);
+
+        position: relative;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* GRID OVERLAY */
+      .grid-overlay {
+        position: fixed;
+        inset: 0;
+        background-image: linear-gradient(
+            rgba(148, 163, 184, 0.07) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(
+          circle at center,
+          black 40%,
+          transparent 100%
+        );
+        pointer-events: none;
+        opacity: 0.35;
+        z-index: 0;
+      }
+
+      /* FLOATING ORBS */
+      .orb {
+        position: fixed;
+        border-radius: 999px;
+        filter: blur(70px);
+        opacity: 0.5;
+        z-index: 0;
+      }
+
+      .orb-1 {
+        top: -6%;
+        right: 10%;
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(
+          circle,
+          rgba(34, 197, 94, 0.45),
+          transparent 70%
+        );
+      }
+
+      .orb-2 {
+        bottom: -8%;
+        left: 5%;
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.4),
+          transparent 70%
+        );
+      }
+
+      /* MAIN CHAT CONTAINER */
+      .chat-container {
+        position: relative;
+        z-index: 5;
+
+        width: 100%;
+        max-width: 1200px;
+        height: 90vh;
+
+        background: var(--surface);
+        border-radius: 28px;
+        padding: 32px;
+
+        display: flex;
+        flex-direction: column;
+
+        backdrop-filter: blur(26px) saturate(180%);
+        border: 1px solid var(--border-subtle);
+
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.92),
+          0 34px 90px rgba(15, 23, 42, 0.96), 0 0 120px rgba(34, 197, 94, 0.2);
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      }
+
+      .logo-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        background: rgba(34, 197, 94, 0.15);
+        border: 1px solid rgba(34, 197, 94, 0.4);
+
+        box-shadow: 0 0 24px rgba(34, 197, 94, 0.35),
+          0 0 0 1px rgba(34, 197, 94, 0.3);
+      }
+
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(120deg, #fff, #bbf7d0, #22c55e);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* CONTEXT PANEL */
+      .context-box {
+        margin-top: 20px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.95),
+          0 0 60px rgba(15, 23, 42, 1);
+      }
+
+      /* CHAT BOX */
+      .chat-box {
+        flex: 1;
+        overflow-y: auto;
+        margin-top: 20px;
+        padding: 20px;
+
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.6);
+
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.25);
+      }
+
+      /* SCROLLBAR */
+      .chat-box::-webkit-scrollbar {
+        width: 6px;
+      }
+      .chat-box::-webkit-scrollbar-thumb {
+        background: rgba(34, 197, 94, 0.35);
+        border-radius: 20px;
+      }
+
+      /* CHAT MESSAGES */
+      .message {
+        padding: 14px 18px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+        max-width: 75%;
+        line-height: 1.6;
+        font-size: 15px;
+        animation: fade 0.25s ease-out;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-message {
+        margin-left: auto;
+        background: rgba(34, 197, 94, 0.2);
+        border: 1px solid rgba(34, 197, 94, 0.4);
+      }
+
+      .bot-message {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+      }
+
+      /* BOT ICON */
+      .bot-message svg {
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+
+      /* TYPING INDICATOR */
+      .typing-indicator {
+        display: flex;
+        padding: 10px 16px;
+        background: rgba(15, 23, 42, 0.85);
+        border-radius: 14px;
+        width: fit-content;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .typing-circle {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        margin: 0 3px;
+        background: var(--text-muted);
+        opacity: 0.5;
+        animation: bounce 1s infinite;
+      }
+
+      .typing-circle:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .typing-circle:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes bounce {
+        30% {
+          transform: translateY(-4px);
+        }
+      }
+
+      /* INPUT AREA */
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+
+        padding: 10px;
+        background: rgba(15, 23, 42, 0.8);
+
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+
+        backdrop-filter: blur(12px);
+      }
+
+      .chat-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 15px;
+      }
+      .chat-input:focus {
+        outline: none;
+      }
+
+      .send-button {
+        width: 48px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        cursor: pointer;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.6),
+          0 12px 32px rgba(34, 197, 94, 0.4);
+      }
+      .send-button:hover {
+        transform: translateY(-2px);
+      }
+
+      /* FOOTER */
+      .footer {
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="floating-circles">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+      <div class="circle circle-3"></div>
+    </div>
+    <div class="wave-container">
+      <div class="wave"></div>
+    </div>
+
+    <div class="chat-container">
+      <div class="header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#22c55e"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 9L18.005 9M18.005 9L16 9M18.005 9V7M18.005 9V11" />
+              <path d="M4 9H12" stroke-width="2.5" />
+              <path d="M12 15H20" stroke-width="2.5" />
+              <path d="M8 15L6.005 15M6.005 15L4 15M6.005 15V13M6.005 15V17" />
+            </svg>
+          </div>
+        </div>
+        <div class="header-text">
+          <h1>KenShoku Assistant</h1>
+          <p class="subtitle">Your personal nutrition guide</p>
+        </div>
+      </div>
+
+      {% if product or user %}
+      <div class="context-box">
+        <div class="context-header">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          Context Information
+        </div>
+        {% if product %}
+        <div class="context-item">
+          <strong>Scanned Food:</strong> {{ product.get('product_name',
+          'Unknown') }} {% if product.get('quantity') %} ({{
+          product.get('quantity') }}) {% endif %}
+        </div>
+        {% endif %} {% if user %}
+        <div class="context-item">
+          <strong>Your Profile:</strong>
+          {% if user.get('age') %}Age {{ user.get('age') }}, {% endif %} {% if
+          user.get('goals') %}Goals: {{ user.get('goals') }}, {% endif %} {% if
+          user.get('allergens') %}Allergies: {{ user.get('allergens') }}, {%
+          endif %} {% if user.get('dietary') %}Diet: {{ user.get('dietary') }}{%
+          endif %}
+        </div>
+        {% endif %}
+        <p class="context-note">
+          💡 I remember your preferences and the food you scanned!
+        </p>
+      </div>
+      {% endif %}
+
+      <div id="chat-box" class="chat-box">
+        <div class="date-divider">
+          <span class="date-text">Today</span>
+        </div>
+
+        <div class="message bot-message">
+          <svg
+            class="bot-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#22c55e"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M6.8 21a4 4 0 0 1-1.6-7.7c1.9-7.8 9.8-7.8 11.7 0A4 4 0 0 1 15.2 21z"
+            ></path>
+          </svg>
+          Hello! I'm your KenShoku assistant. How can I help with your nutrition
+          questions today?
+        </div>
+      </div>
+
+      <form id="chat-form">
+        <div class="input-group">
+          <input
+            type="text"
+            id="user-input"
+            class="chat-input"
+            placeholder="Type your nutrition question..."
+            required
+          />
+          <button class="send-button" type="submit">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="footer">
+        <svg
+          class="footer-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6.8 21a4 4 0 0 1-1.6-7.7c1.9-7.8 9.8-7.8 11.7 0A4 4 0 0 1 15.2 21z"
+          ></path>
+        </svg>
+        KenShoku • Your Smart Nutritionist
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const chatBox = document.getElementById('chat-box');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+
+        function scrollToBottom() {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function parseMarkdown(text) {
+          // Convert *bold* to <strong>bold</strong>
+          text = text.replace(/\\(.?)\\*/g, '<strong>$1</strong>');
+
+          // Convert bullet points (- item) to list items
+          let lines = text.split('\n');
+          let inList = false;
+          let result = [];
+
+          for (let line of lines) {
+            if (line.trim().startsWith('-')) {
+              if (!inList) {
+                result.push('<ul style="margin: 8px 0; padding-left: 20px;">');
+                inList = true;
+              }
+              result.push('<li style="margin: 4px 0;">' + line.trim().substring(1).trim() + '</li>');
+            } else {
+              if (inList) {
+                result.push('</ul>');
+                inList = false;
+              }
+              if (line.trim()) {
+                result.push(line);
+              }
+            }
+          }
+
+          if (inList) {
+            result.push('</ul>');
+          }
+
+          return result.join('<br>');
+        }
+
+        function showTypingIndicator() {
+          const typingIndicator = document.createElement('div');
+          typingIndicator.className = 'typing-indicator';
+          typingIndicator.id = 'typing-indicator';
+
+          // Create three typing circles
+          for (let i = 0; i < 3; i++) {
+            const circle = document.createElement('div');
+            circle.className = 'typing-circle';
+            typingIndicator.appendChild(circle);
+          }
+
+          chatBox.appendChild(typingIndicator);
+          scrollToBottom();
+
+          return typingIndicator;
+        }
+
+        function addMessage(text, isUser = false) {
+          const messageDiv = document.createElement('div');
+          messageDiv.className = isUser ? 'message user-message' : 'message bot-message';
+
+          if (!isUser) {
+            const botIcon = document.createElement('svg');
+            botIcon.className = 'bot-icon';
+            botIcon.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            botIcon.setAttribute('width', '16');
+            botIcon.setAttribute('height', '16');
+            botIcon.setAttribute('viewBox', '0 0 24 24');
+            botIcon.setAttribute('fill', 'none');
+            botIcon.setAttribute('stroke', '#22c55e');
+            botIcon.setAttribute('stroke-width', '2');
+            botIcon.setAttribute('stroke-linecap', 'round');
+            botIcon.setAttribute('stroke-linejoin', 'round');
+
+            const iconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            iconPath.setAttribute('d', 'M6.8 21a4 4 0 0 1-1.6-7.7c1.9-7.8 9.8-7.8 11.7 0A4 4 0 0 1 15.2 21z');
+            botIcon.appendChild(iconPath);
+
+            messageDiv.appendChild(botIcon);
+          }
+
+          // Parse markdown for bot messages, plain text for user messages
+          if (!isUser) {
+            const contentSpan = document.createElement('span');
+            contentSpan.innerHTML = parseMarkdown(text);
+            messageDiv.appendChild(contentSpan);
+          } else {
+            messageDiv.appendChild(document.createTextNode(text));
+          }
+
+          chatBox.appendChild(messageDiv);
+          scrollToBottom();
+        }
+
+        window.sendSuggestedQuestion = function(question) {
+          addMessage(question, true);
+          processUserMessage(question);
+        };
+
+        function processUserMessage(message) {
+          const typingIndicator = showTypingIndicator();
+
+          // Actually call the API endpoint
+          fetch('/ask_chatgpt', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+              'question': message
+            })
+          })
+          .then(response => response.json())
+          .then(data => {
+            // Remove typing indicator
+            if (typingIndicator && typingIndicator.parentNode) {
+              chatBox.removeChild(typingIndicator);
+            }
+
+            // Add bot response
+            addMessage(data.answer);
+          })
+          .catch(error => {
+            console.error('Error:', error);
+
+            // Remove typing indicator
+            if (typingIndicator && typingIndicator.parentNode) {
+              chatBox.removeChild(typingIndicator);
+            }
+
+            // Show error message
+            addMessage("Sorry, I encountered an error. Please try again.");
+          });
+        }
+
+        chatForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const message = userInput.value.trim();
+
+          if (message) {
+            addMessage(message, true);
+            userInput.value = '';
+            processUserMessage(message);
+          }
+        });
+
+        // Auto-send context message if coming from product page
+        {% if product or user %}
+        // Check if we haven't sent the context message yet (use sessionStorage to prevent re-sending)
+        if (!sessionStorage.getItem('contextMessageSent')) {
+          setTimeout(function() {
+            // Build context message
+            let contextMessage = "Here's my information:\n\n";
+
+            {% if user %}
+            {% if user.get('age') %}
+            contextMessage += "- Age: {{ user.get('age') }}\n";
+            {% endif %}
+            {% if user.get('gender') %}
+            contextMessage += "- Gender: {{ user.get('gender') }}\n";
+            {% endif %}
+            {% if user.get('goals') %}
+            contextMessage += "- Nutritional Goals: {{ user.get('goals') }}\n";
+            {% endif %}
+            {% if user.get('allergens') %}
+            contextMessage += "- Allergies: {{ user.get('allergens') }}\n";
+            {% endif %}
+            {% if user.get('dietary') %}
+            contextMessage += "- Dietary preference: {{ user.get('dietary') }}\n";
+            {% endif %}
+            {% endif %}
+
+            {% if product %}
+            contextMessage += "\nI just scanned: {{ product.get('product_name', 'Unknown food') }}";
+            {% if product.get('quantity') %}
+            contextMessage += " ({{ product.get('quantity') }})";
+            {% endif %}
+            contextMessage += "\n";
+            {% endif %}
+
+            contextMessage += "\nBased on this information, please give me personalized nutrition advice about this food.";
+
+            // Send the context message to backend (but don't display it in UI)
+            processUserMessage(contextMessage);
+
+            // Mark as sent
+            sessionStorage.setItem('contextMessageSent', 'true');
+          }, 500); // Small delay to let the page load
+        }
+        {% endif %}
+
+        // Initial scroll to bottom
+        scrollToBottom();
+      });
+    </script>
+  </body>
+</html>
